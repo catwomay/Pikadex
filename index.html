@@ -5,57 +5,70 @@
 <title>Pikadex</title>
 <meta name="apple-mobile-web-app-title" content="Pikadex"><meta name="application-name" content="Pikadex"><meta name="theme-color" content="#e63946">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f4ef;--cd:#fff;--tx:#1d1b18;--mu:#6e6a62;--bd:#e3dfd6;--ac:#d63b2f;--ok:#2e8b57}
-@media (prefers-color-scheme:dark){:root{--bg:#15140f;--cd:#201e18;--tx:#f1eee6;--mu:#a09b8f;--bd:#34312a;--ac:#ef5a4d;--ok:#4fc283}}
+:root{--bg:#fff4f8;--cd:#fff;--tx:#4a2b3d;--mu:#a08394;--bd:#f6dbe7;--ac:#ff6fa5;--ac2:#b69cf2;--ok:#34b583;--sh:0 8px 22px rgba(255,111,165,.15);--g:linear-gradient(135deg,#ff8fb8,#c3a6f7)}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1220;--cd:#2a1a2e;--tx:#fde9f3;--mu:#b894a8;--bd:#44284b;--ac:#ff7fb4;--ac2:#a58bea;--ok:#5fd6a6;--sh:none;--g:linear-gradient(135deg,#d6568f,#7d62c9)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:900px;margin:0 auto;padding:14px}
-h1{font-size:21px;margin:2px 0 10px}
-nav{display:flex;gap:6px;margin-bottom:12px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Nunito",ui-rounded,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 120px}
+main{max-width:760px;margin:0 auto;padding:12px 14px}
+h1{font-size:26px;font-weight:800;margin:4px 0 10px;display:flex;align-items:center;gap:10px}
+h1 svg{width:40px;height:40px;border-radius:12px;box-shadow:var(--sh)}
+h2{font-size:17px;margin:20px 0 10px}
 button,input,select{font:inherit;color:var(--tx)}
-nav button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--cd);border-radius:10px;cursor:pointer}
-nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--cd)}
-.b{padding:9px 13px;border:1px solid var(--bd);background:var(--cd);border-radius:10px;cursor:pointer}
-.b.p{background:var(--ac);color:#fff;border-color:var(--ac)}
-.box{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
-.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.st div{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center}
-.st b{display:block;font-size:19px}.st span,.mu{color:var(--mu);font-size:13px}
-.bar{height:8px;background:var(--bd);border-radius:5px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ok)}
-.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.set{cursor:pointer}.set img{height:46px;max-width:100%;object-fit:contain;display:block;margin-bottom:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
-.t{position:relative;background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:4px;text-align:center;font-size:12px;cursor:pointer}
-.t img{width:100%;border-radius:6px;display:block;aspect-ratio:5/7;object-fit:cover;background:var(--bd)}
+input,select{width:100%;padding:12px 14px;border:1px solid var(--bd);border-radius:16px;background:var(--cd);outline:0}
+input:focus,select:focus{border-color:var(--ac)}
+.tb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.tb>*{flex:1;min-width:130px}
+.b{padding:11px 16px;border:1px solid var(--bd);background:var(--cd);border-radius:999px;font-weight:700;cursor:pointer}
+.b.p{background:var(--g);color:#fff;border:0;box-shadow:var(--sh)}.b:disabled{opacity:.5}
+.big{padding:15px;font-size:17px;font-weight:800;width:100%}
+.box{background:var(--cd);border:1px solid var(--bd);border-radius:22px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+.mu{color:var(--mu);font-size:13px}
+#msg{background:var(--cd);border:1px dashed var(--ac);border-radius:14px;padding:8px 12px;margin-bottom:10px}#msg:empty{display:none}
+#tot{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--g);color:#fff;border-radius:24px;padding:10px 18px 12px;margin-bottom:12px;box-shadow:var(--sh);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#tot .l{font-size:12px;font-weight:700;opacity:.9;width:100%}#totv{font-size:38px;font-weight:800;line-height:1}
+#delta{font-size:20px;font-weight:800;opacity:0;background:#fff;border-radius:999px;padding:2px 12px}#delta.up{color:var(--ok);animation:fl 2.8s ease-out}#delta.dn{color:var(--ac);animation:fl 2.8s ease-out}
+@keyframes fl{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:10px}.st div{background:var(--cd);border:1px solid var(--bd);border-radius:20px;padding:12px;text-align:center;box-shadow:var(--sh)}
+.st b{display:block;font-size:28px;color:var(--ac)}.st span{color:var(--mu);font-size:13px}
+.bar{height:9px;background:var(--bd);border-radius:6px;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:var(--g);border-radius:6px}
+.hs{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}.mc{flex:none;width:112px;text-align:center}
+.mc img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:9px;box-shadow:var(--sh)}
+.mc b{display:inline-block;margin-top:6px;background:var(--cd);border:1px solid var(--bd);border-radius:999px;padding:1px 10px;font-size:13px}
+.pr{display:flex;align-items:center;gap:12px;cursor:pointer}.pr img{height:34px;width:72px;object-fit:contain}.pr .i{flex:1;min-width:0}
+.sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.set{cursor:pointer;margin:0}.set img{height:54px;max-width:100%;object-fit:contain;display:block;margin:0 auto 8px}.set b{font-size:15px}
+.set img.sy{height:16px;display:inline;margin:0 6px 0 0;vertical-align:-3px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px}
+.chip{flex:none;display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--bd);background:var(--cd);border-radius:999px;cursor:pointer;font-size:13px;font-weight:700;color:var(--tx)}
+.chip.on{background:var(--g);color:#fff;border:0}.chip img{height:24px;max-width:84px;object-fit:contain}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:9px}
+.t{position:relative;background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:4px;text-align:center;font-size:12px;cursor:pointer;box-shadow:var(--sh)}
+.t img{width:100%;border-radius:8px;display:block;aspect-ratio:5/7;object-fit:cover;background:var(--bd)}
 .t.no img{opacity:.35;filter:grayscale(1)}
-.q{position:absolute;top:6px;right:6px;background:var(--ok);color:#fff;border-radius:10px;padding:0 7px;font-weight:700}
-.m{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:12px;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer}
+.t .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.t .pp{margin-top:3px;background:var(--bg);border-radius:10px;padding:2px;font-weight:800;font-size:13px}
+.qb{display:flex;justify-content:center;gap:6px;margin-top:4px}.qb a{width:30px;height:26px;border-radius:9px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);text-decoration:none;display:flex;align-items:center;justify-content:center}.qb button{width:30px;height:26px;border-radius:9px;border:1px solid var(--bd);background:var(--cd);cursor:pointer}
+.q{position:absolute;top:8px;right:8px;background:var(--ac);color:#fff;border-radius:10px;padding:0 7px;font-weight:800}
+.m{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:12px;border:0;background:rgba(74,43,61,.7);color:#fff;cursor:pointer}
 .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}.row:first-child{border-top:0}
 .row img{width:42px;border-radius:4px}.row .i{flex:1;min-width:0}
-.tb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.tb>*{flex:1;min-width:130px}
+.cam{position:relative;max-width:420px;margin:0 auto;overflow:hidden;border-radius:22px;background:#000}.cam video{width:100%;display:block}
+.gd{position:absolute;top:7%;height:86%;aspect-ratio:5/7;left:50%;transform:translateX(-50%);border:3px solid rgba(255,255,255,.95);border-radius:18px;box-shadow:0 0 0 999px rgba(74,43,61,.45);pointer-events:none}
+.hint{position:absolute;left:22%;bottom:10%;background:#fff3b0;color:#4a2b3d;padding:5px 10px;border-radius:12px;font-weight:800;font-size:13px;transform:rotate(-3deg)}
+summary{cursor:pointer;color:var(--mu);font-weight:700}
 .hide{display:none}
-#tot{position:sticky;top:0;z-index:5;background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-#tot .l{color:var(--mu);font-size:13px;width:100%}#totv{font-size:38px;font-weight:800;line-height:1}
-#delta{font-size:24px;font-weight:800;opacity:0}#delta.up{color:var(--ok);animation:fl 2.8s ease-out}#delta.dn{color:var(--ac);animation:fl 2.8s ease-out}
-@keyframes fl{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
-.chip{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--bd);background:var(--cd);border-radius:20px;cursor:pointer;font-size:13px;color:var(--tx)}
-.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}.chip img{height:20px;max-width:70px;object-fit:contain}
-.set img.sy{height:16px;display:inline;margin:0 6px 0 0;vertical-align:-3px}
-h1 svg{width:36px;height:36px;vertical-align:-9px;margin-right:8px;border-radius:9px}
-summary{cursor:pointer;color:var(--mu)}
-.cam{position:relative;max-width:420px;margin:0 auto;overflow:hidden;border-radius:12px;background:#000}.cam video{width:100%;display:block}
-.gd{position:absolute;top:7%;height:86%;aspect-ratio:5/7;left:50%;transform:translateX(-50%);border:3px dashed #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.45);pointer-events:none}
-.tb select{min-width:0}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 20px));display:flex;gap:4px;background:var(--cd);border:1px solid var(--bd);border-radius:28px;padding:6px;box-shadow:0 10px 30px rgba(255,111,165,.28);z-index:20}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:0;background:transparent;color:var(--mu);border-radius:22px;font-size:11px;font-weight:800;cursor:pointer}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:var(--g);color:#fff}
 </style>
 </head>
 <body>
 <main>
 <h1>Pikadex</h1>
-<div id="tot"><div class="l">Valeur de ma collection (prix Cardmarket)</div><b id="totv">0,00 €</b><span id="delta"></span></div>
-<nav><button data-v="c" class="on">Collection</button><button data-v="s">Sets</button><button data-v="a">Scanner</button></nav>
+<div id="tot"><div class="l">Valeur de ma collection · tendance Cardmarket</div><b id="totv">0,00 €</b><span id="delta"></span></div>
+<nav><button data-v="d" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button><button data-v="p"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="17" rx="2"/><path d="M8 6l9 1.6a1.5 1.5 0 0 1 1.3 1.7L17 19"/></svg>Portfolio</button><button data-v="a"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg>Scanner</button><button data-v="s"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Catalogue</button></nav>
 <div id="msg" class="mu"></div>
 <div id="app"></div>
 </main>
@@ -66,7 +79,7 @@ const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=n=>n==null?"—":n.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
-let own=ld("own",{}),price=ld("price",{}),sets=ld("sets",[]),view="c",cur=null,filt="all",busy=false,series=ld("series",[]),serieF="all",rar=ld("rar",{}),rd=ld("rd",{}),sortS="new",rf="all",sc="num",stream=null,bk=ld("bk",0);
+let own=ld("own",{}),price=ld("price",{}),sets=ld("sets",[]),view="d",cur=null,filt="all",busy=false,series=ld("series",[]),serieF="all",rar=ld("rar",{}),rd=ld("rd",{}),sortS="new",rf="all",pSort="hi",pRar="all",sc="num",stream=null,bk=ld("bk",0);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const dump=()=>JSON.stringify({v:1,at:new Date().toISOString(),own},null,1);
 const mergeIn=t=>{const o=(JSON.parse(t).own)||{};let n=0;for(const k in o){if(!own[k]){own[k]=o[k];n++}else if(o[k].q>own[k].q){own[k].q=o[k].q;n++}}save();return n};
@@ -76,10 +89,11 @@ const idb=()=>new Promise((ok,ko)=>{const r=indexedDB.open("pikadex",1);r.onupgr
 const idbSet=async(k,v)=>{try{const d=await idb();d.transaction("kv","readwrite").objectStore("kv").put(v,k)}catch(e){}};
 const idbGet=k=>idb().then(d=>new Promise(ok=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})).catch(()=>null);
 const save=()=>{sv("own",own);idbSet("own",own)};
-const total=()=>Object.entries(own).reduce((a,[id,c])=>a+c.q*((price[id]&&price[id].p)||0),0);
+function eff(id){const c=own[id];return c&&c.pm!=null?c.pm:((price[id]&&price[id].p)||0)}
+const total=()=>Object.entries(own).reduce((a,[id,c])=>a+c.q*eff(id),0);
 function updTot(){const e=$("#totv");if(e)e.textContent=eur(total())}
 function flash(x){const e=$("#delta");if(!e)return;e.textContent=(x>=0?"+":"−")+eur(Math.abs(x));e.className="";void e.offsetWidth;e.className=x>=0?"up":"dn"}
-function bump(id,sg){const p=price[id]&&price[id].p;updTot();
+function bump(id,sg){const p=own[id]&&own[id].pm!=null?own[id].pm:(price[id]&&price[id].p);updTot();
   if(p!=null)flash(sg*p);
   else loadPrice(id).then(()=>{sv("price",price);sv("rar",rar);const q=price[id]&&price[id].p;updTot();if(q!=null)flash(sg*q)}).catch(()=>{})}
 
@@ -97,36 +111,55 @@ async function fetchPrices(ids,force){
   sv("price",price);sv("rar",rar);busy=false;say("Prix à jour (Cardmarket, prix tendance).");render();
 }
 
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;cur=null;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));render()});
+function go(v,c){view=v;cur=c||null;if(c){filt="all";rf="all";sc="num"}document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));render();scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 
 function render(){
   stopCam();updTot();
   if(view==="a")return renderScan();
-  if(view==="c")return renderC();
+  if(view==="d")return renderD();
+  if(view==="p")return renderP();
   if(cur)return renderSet();
   renderSets();
 }
 
-function renderC(){
-  const L=Object.entries(own);
-  const n=L.reduce((a,[,c])=>a+c.q,0);
-  const val=L.reduce((a,[id,c])=>a+c.q*((price[id]&&price[id].p)||0),0);
-  $("#app").innerHTML=`<div class="st"><div><b>${n}</b><span>cartes</span></div><div><b>${L.length}</b><span>uniques</span></div><div><b>${eur(val)}</b><span>valeur Cardmarket</span></div></div>
-  <div class="tb"><button class="b p" id="rp">Actualiser les prix</button></div><details class="box"><summary>Sauvegarde manuelle (facultative)</summary><p class="mu">Ta collection est enregistrée automatiquement sur cet appareil. Ces boutons servent seulement à la transférer ailleurs.</p><div class="tb"><button class="b" id="ex">Sauvegarder (fichier)</button><button class="b" id="cp">Copier la sauvegarde</button><button class="b" id="im">Importer (fichier)</button><button class="b" id="pa">Importer (coller)</button><input type="file" id="imf" class="hide" accept=".json"></div></details>
-  <input id="sq" placeholder="Rechercher dans ma collection…" style="margin-bottom:8px">
-  <div class="box" id="lst"></div>`;
-  const draw=()=>{const q=$("#sq").value.toLowerCase();
-    const f=L.filter(([,c])=>(c.name+" "+c.set).toLowerCase().includes(q)).sort((a,b)=>a[1].set.localeCompare(b[1].set)||a[1].n.localeCompare(b[1].n,"fr",{numeric:true}));
-    $("#lst").innerHTML=f.length?f.map(([id,c])=>`<div class="row"><img src="${esc(c.img)}" alt=""><div class="i"><b>${esc(c.name)}</b><br><span class="mu">${esc(c.set)} · n°${esc(c.n)} · ${eur(price[id]&&price[id].p)}</span></div><span>×${c.q}</span></div>`).join(""):`<p class="mu">Rien ici. Va dans « Sets » pour ajouter tes cartes.</p>`};
-  $("#sq").oninput=draw;draw();
+const labR=r=>TAG[norm(r)]?r+" ("+TAG[norm(r)]+")":r;
+function renderD(){
+  const L=Object.entries(own),n=L.reduce((a,[,c])=>a+c.q,0),ss={},pv=eff;
+  L.forEach(([id,c])=>{(ss[c.sid]=ss[c.sid]||{n:c.set,o:0}).o++});
+  const ids=Object.keys(ss),top=[...L].sort((a,b)=>pv(b[0])-pv(a[0])).slice(0,8);
+  const rows=ids.map(id=>{const sb=sets.find(x=>x.id===id);return{id,n:ss[id].n,o:ss[id].o,t:(sb&&sb.cardCount&&sb.cardCount.total)||0,logo:sb&&sb.logo}}).sort((a,b)=>(b.t?b.o/b.t:0)-(a.t?a.o/a.t:0));
+  $("#app").innerHTML=`<div class="st"><div><b>${n}</b><span>cartes</span></div><div><b>${ids.length}</b><span>sets en cours</span></div></div>
+  ${top.length&&pv(top[0][0])?`<h2>Mes cartes les plus chères</h2><div class="hs">${top.map(([id,c])=>`<div class="mc"><img src="${esc(c.img)}" alt=""><b>${eur(pv(id))}</b></div>`).join("")}</div>`:""}
+  <h2>Progression par set</h2>${rows.length?rows.map(r=>`<div class="box pr" data-id="${esc(r.id)}">${r.logo?`<img src="${esc(r.logo)}.webp" alt="" onerror="this.remove()">`:""}<div class="i"><b>${esc(r.n)}</b><div class="bar"><i style="width:${r.t?Math.min(100,r.o/r.t*100):0}%"></i></div></div><span class="mu">${r.o} / ${r.t||"?"}</span></div>`).join(""):`<p class="mu">Rien pour l’instant : scanne une carte ou parcours le catalogue pour commencer ✨</p>`}
+  <div class="tb"><button class="b p" id="rp">Actualiser les prix</button></div>
+  <details class="box"><summary>Sauvegarde manuelle (facultative)</summary><p class="mu">Ta collection est enregistrée automatiquement sur cet appareil. Ces boutons servent seulement à la transférer ailleurs.</p><div class="tb"><button class="b" id="ex">Sauvegarder (fichier)</button><button class="b" id="cp">Copier la sauvegarde</button><button class="b" id="im">Importer (fichier)</button><button class="b" id="pa">Importer (coller)</button><input type="file" id="imf" class="hide" accept=".json"></div></details>`;
+  document.querySelectorAll(".pr").forEach(e=>e.onclick=()=>go("s",e.dataset.id));
   $("#rp").onclick=()=>fetchPrices(L.map(x=>x[0]),true);
   $("#ex").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([dump()],{type:"application/json"}));a.download="pikadex.json";a.click();marked();say("Sauvegarde téléchargée ✓")};
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(dump());marked();say("Sauvegarde copiée : colle-la dans une note ou un message à toi-même ✓")}catch(e){say("Copie impossible, utilise le fichier.")}};
   $("#im").onclick=()=>$("#imf").click();
-  $("#imf").onchange=async e=>{try{const n=mergeIn(await e.target.files[0].text());say(n+" carte(s) ajoutée(s) ou mise(s) à jour ✓");render()}catch(x){say("Fichier invalide.")}};
-  $("#pa").onclick=()=>{const t=prompt("Colle ta sauvegarde ici :");if(!t)return;try{const n=mergeIn(t);say(n+" carte(s) ajoutée(s) ou mise(s) à jour ✓");render()}catch(x){say("Texte invalide.")}};
+  $("#imf").onchange=async e=>{try{const k=mergeIn(await e.target.files[0].text());say(k+" carte(s) ajoutée(s) ou mise(s) à jour ✓");render()}catch(x){say("Fichier invalide.")}};
+  $("#pa").onclick=()=>{const t=prompt("Colle ta sauvegarde ici :");if(!t)return;try{const k=mergeIn(t);say(k+" carte(s) ajoutée(s) ou mise(s) à jour ✓");render()}catch(x){say("Texte invalide.")}};
 }
-
+function renderP(){
+  const pv=eff,rs=[...new Set(Object.keys(own).map(id=>rar[id]).filter(Boolean))].sort();
+  if(!rs.includes(pRar))pRar="all";
+  $("#app").innerHTML=`<input id="sq" placeholder="Rechercher une carte ou un set…" style="margin-bottom:4px"><div class="tb"><select id="ps"><option value="hi">Prix ↓</option><option value="lo">Prix ↑</option><option value="new">Ajoutées récemment</option><option value="az">Nom A → Z</option></select><select id="pr2"><option value="all">Toutes raretés</option>${rs.map(r=>`<option value="${esc(r)}">${esc(labR(r))}</option>`).join("")}</select></div><p class="mu">Prix : tendance Cardmarket, toutes langues confondues. Touche un prix pour saisir le prix exact de ta carte FR (✎). Le lien ↗ ouvre la carte sur Cardmarket.</p><div class="grid" id="pg"></div>`;
+  $("#ps").value=pSort;$("#pr2").value=pRar;
+  const draw=()=>{const q=$("#sq").value.toLowerCase();
+    let f=Object.entries(own).filter(([id,c])=>(c.name+" "+c.set).toLowerCase().includes(q)&&(pRar==="all"||rar[id]===pRar));
+    f=pSort==="hi"?f.sort((a,b)=>pv(b[0])-pv(a[0])):pSort==="lo"?f.sort((a,b)=>pv(a[0])-pv(b[0])):pSort==="az"?f.sort((a,b)=>a[1].name.localeCompare(b[1].name,"fr")):f.reverse();
+    $("#pg").innerHTML=f.map(([id,c])=>`<div class="t"><span class="q">×${c.q}</span><img loading="lazy" src="${esc(c.img)}" alt="${esc(c.name)}"><div class="nm">${esc(c.name)}</div><div class="pp" data-e="${esc(id)}">${eur(pv(id)*c.q)}${c.pm!=null?" ✎":""}</div><div class="qb"><button data-m="${esc(id)}">−</button><button data-p="${esc(id)}">+</button><a href="https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=${encodeURIComponent(c.name+" "+c.n)}" target="_blank" rel="noopener" title="Voir sur Cardmarket">↗</a></div></div>`).join("")||`<p class="mu">Aucune carte ici pour l’instant.</p>`;
+    document.querySelectorAll("[data-p]").forEach(e=>e.onclick=()=>{const k=e.dataset.p;own[k].q++;save();bump(k,1);draw()});
+    document.querySelectorAll("[data-m]").forEach(e=>e.onclick=()=>{const k=e.dataset.m;if(--own[k].q<1)delete own[k];save();bump(k,-1);draw()});
+    document.querySelectorAll("[data-e]").forEach(e=>e.onclick=()=>{const k=e.dataset.e,c=own[k],a=c.pm!=null?c.pm:(price[k]&&price[k].p);
+      const v=prompt("Prix unitaire en € de « "+c.name+" » en français (laisse vide pour revenir au prix Cardmarket automatique) :",a!=null?String(a).replace(".",","):"");
+      if(v===null)return;const x=parseFloat(v.replace(",","."));
+      if(v.trim()==="")delete c.pm;else if(isFinite(x)&&x>=0)c.pm=x;else return;
+      save();updTot();draw()})};
+  $("#sq").oninput=draw;$("#ps").onchange=e=>{pSort=e.target.value;draw()};$("#pr2").onchange=e=>{pRar=e.target.value;draw()};draw();
+}
 const TAG={illustrationrare:"AR",illustrationspecialerare:"SAR",specialillustrationrare:"SAR",doublerare:"RR",ultrarare:"UR",hyperrare:"HR",raresecrete:"SR"};
 const dcmp=(a,b,dir)=>{const A=rd[a.id],B=rd[b.id],ka=A&&A!=="?",kb=B&&B!=="?";if(!ka&&!kb)return 0;if(!ka)return 1;if(!kb)return -1;return(A<B?-1:A>B?1:0)*dir};
 async function renderSets(){
@@ -175,7 +208,7 @@ async function renderSet(){
     $("#app").innerHTML=`<button class="b" id="bk">← Sets</button>
     <div class="box" style="margin-top:8px">${(()=>{const sb=sets.find(x=>x.id===id);return sb&&sb.logo?`<img src="${esc(sb.logo)}.webp" alt="" onerror="this.remove()" style="height:56px;max-width:100%;display:block;margin-bottom:6px">`:""})()}<b>${esc(d.name)}</b><div class="bar"><i style="width:${t?o/t*100:0}%"></i></div>
     <span class="mu">${o} / ${t} (${t?Math.round(o/t*100):0} %) · manquantes : ${t-o}</span><br>
-    <span class="mu">Sélection : ${list.length} carte(s), dont ${miss.length} manquante(s) · coût Cardmarket estimé : ${eur(cost)}${unk?` (+ ${unk} sans prix)`:""}</span>
+    <span class="mu">Sélection : ${list.length} carte(s), dont ${miss.length} manquante(s) · coût estimé (tendance Cardmarket, toutes langues) : ${eur(cost)}${unk?` (+ ${unk} sans prix)`:""}</span>
     <div class="tb"><select id="ft"><option value="all">Toutes</option><option value="own">Possédées</option><option value="miss">Manquantes</option></select>
     <select id="rf"><option value="all">Toutes raretés</option>${Object.keys(rs).sort().map(r=>`<option value="${esc(r)}">${esc(lab(r))} · ${rs[r]}</option>`).join("")}</select>
     <select id="sc"><option value="num">Tri : numéro</option><option value="hi">Tri : prix ↓</option><option value="lo">Tri : prix ↑</option></select>
@@ -240,8 +273,8 @@ async function startCam(){
   catch(e){say("Caméra indisponible ou refusée : autorise-la dans le navigateur (le site doit être en https), ou utilise « Choisir une photo ».")}
 }
 async function renderScan(){
-  $("#app").innerHTML=`<div class="box"><div class="cam"><video id="cv" autoplay playsinline muted></video><div class="gd"></div></div>
-  <div class="tb"><button class="b p" id="snap" disabled>📷 Scanner la carte</button><label class="b" style="text-align:center">Choisir une photo<input type="file" id="sf" accept="image/*" class="hide"></label></div>
+  $("#app").innerHTML=`<div class="box"><div class="cam"><video id="cv" autoplay playsinline muted></video><div class="gd"></div><div class="hint">Numéro net ici ↓</div></div>
+  <div class="tb"><button class="b p big" id="snap" disabled>Scanner la carte</button><label class="b" style="text-align:center">Choisir une photo<input type="file" id="sf" accept="image/*" class="hide"></label></div>
   <p class="mu" style="margin:0">Cale la carte dans le cadre, à plat, sans reflet, numéro (ex. 025/165) bien visible en bas, puis appuie sur Scanner.</p>
   <img id="sp" class="hide" alt="" style="max-width:100%;max-height:160px;margin-top:8px;border-radius:8px"></div>
   <div class="box"><input id="nq" placeholder="…ou cherche par nom (ex. Dracaufeu)"></div><div id="cand"></div>`;
@@ -257,6 +290,7 @@ const SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect w
 (()=>{const u="data:image/svg+xml,"+encodeURIComponent(SVG);let l=document.querySelector("link[rel=icon]");if(!l){l=document.createElement("link");l.rel="icon";document.head.append(l)}l.href=u;
   const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=180;c.getContext("2d").drawImage(im,0,0,180,180);const a=document.createElement("link");a.rel="apple-touch-icon";a.href=c.toDataURL("image/png");document.head.append(a)};im.src=u})();
 $("h1").innerHTML=SVG+"Pikadex";
+if(!sets.length)api("/sets").then(r=>{sets=r;sv("sets",sets);renderSets.done=1;if(view==="d")render()}).catch(()=>{});
 if(Object.keys(own).length)idbSet("own",own);
 else idbGet("own").then(o=>{if(o&&Object.keys(o).length){own=o;save();render()}});
 render();

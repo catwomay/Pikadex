@@ -2,7 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Mon Dex Pokémon</title>
+<title>Pikadex</title>
+<meta name="apple-mobile-web-app-title" content="Pikadex"><meta name="application-name" content="Pikadex"><meta name="theme-color" content="#e63946">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f6f4ef;--cd:#fff;--tx:#1d1b18;--mu:#6e6a62;--bd:#e3dfd6;--ac:#d63b2f;--ok:#2e8b57}
@@ -35,6 +36,16 @@ input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10
 .row img{width:42px;border-radius:4px}.row .i{flex:1;min-width:0}
 .tb{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.tb>*{flex:1;min-width:130px}
 .hide{display:none}
+#tot{position:sticky;top:0;z-index:5;background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin-bottom:10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+#tot .l{color:var(--mu);font-size:13px;width:100%}#totv{font-size:38px;font-weight:800;line-height:1}
+#delta{font-size:24px;font-weight:800;opacity:0}#delta.up{color:var(--ok);animation:fl 2.8s ease-out}#delta.dn{color:var(--ac);animation:fl 2.8s ease-out}
+@keyframes fl{0%{opacity:0;transform:translateY(10px)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chip{flex:none;display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--bd);background:var(--cd);border-radius:20px;cursor:pointer;font-size:13px;color:var(--tx)}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}.chip img{height:20px;max-width:70px;object-fit:contain}
+.set img.sy{height:16px;display:inline;margin:0 6px 0 0;vertical-align:-3px}
+h1 svg{width:36px;height:36px;vertical-align:-9px;margin-right:8px;border-radius:9px}
+summary{cursor:pointer;color:var(--mu)}
 .cam{position:relative;max-width:420px;margin:0 auto;overflow:hidden;border-radius:12px;background:#000}.cam video{width:100%;display:block}
 .gd{position:absolute;top:7%;height:86%;aspect-ratio:5/7;left:50%;transform:translateX(-50%);border:3px dashed #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.45);pointer-events:none}
 .tb select{min-width:0}
@@ -42,7 +53,8 @@ input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10
 </head>
 <body>
 <main>
-<h1>Mon Dex Pokémon</h1>
+<h1>Pikadex</h1>
+<div id="tot"><div class="l">Valeur de ma collection (prix Cardmarket)</div><b id="totv">0,00 €</b><span id="delta"></span></div>
 <nav><button data-v="c" class="on">Collection</button><button data-v="s">Sets</button><button data-v="a">Scanner</button></nav>
 <div id="msg" class="mu"></div>
 <div id="app"></div>
@@ -54,13 +66,22 @@ const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const eur=n=>n==null?"—":n.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
-let own=ld("own",{}),price=ld("price",{}),sets=ld("sets",[]),view="c",cur=null,filt="all",busy=false,rar=ld("rar",{}),rd=ld("rd",{}),sortS="new",rf="all",sc="num",stream=null,bk=ld("bk",0);
+let own=ld("own",{}),price=ld("price",{}),sets=ld("sets",[]),view="c",cur=null,filt="all",busy=false,series=ld("series",[]),serieF="all",rar=ld("rar",{}),rd=ld("rd",{}),sortS="new",rf="all",sc="num",stream=null,bk=ld("bk",0);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const dump=()=>JSON.stringify({v:1,at:new Date().toISOString(),own},null,1);
 const mergeIn=t=>{const o=(JSON.parse(t).own)||{};let n=0;for(const k in o){if(!own[k]){own[k]=o[k];n++}else if(o[k].q>own[k].q){own[k].q=o[k].q;n++}}save();return n};
 const marked=()=>{bk=Date.now();sv("bk",bk)};
 const say=t=>$("#msg").textContent=t||"";
-const save=()=>sv("own",own);
+const idb=()=>new Promise((ok,ko)=>{const r=indexedDB.open("pikadex",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko()});
+const idbSet=async(k,v)=>{try{const d=await idb();d.transaction("kv","readwrite").objectStore("kv").put(v,k)}catch(e){}};
+const idbGet=k=>idb().then(d=>new Promise(ok=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})).catch(()=>null);
+const save=()=>{sv("own",own);idbSet("own",own)};
+const total=()=>Object.entries(own).reduce((a,[id,c])=>a+c.q*((price[id]&&price[id].p)||0),0);
+function updTot(){const e=$("#totv");if(e)e.textContent=eur(total())}
+function flash(x){const e=$("#delta");if(!e)return;e.textContent=(x>=0?"+":"−")+eur(Math.abs(x));e.className="";void e.offsetWidth;e.className=x>=0?"up":"dn"}
+function bump(id,sg){const p=price[id]&&price[id].p;updTot();
+  if(p!=null)flash(sg*p);
+  else loadPrice(id).then(()=>{sv("price",price);sv("rar",rar);const q=price[id]&&price[id].p;updTot();if(q!=null)flash(sg*q)}).catch(()=>{})}
 
 async function api(p){const r=await fetch(API+p);if(!r.ok)throw new Error(r.status);return r.json()}
 async function pool(ids,fn,n=6,prog){let i=0,d=0;await Promise.all(Array.from({length:n},async()=>{while(i<ids.length){const id=ids[i++];try{await fn(id)}catch(e){}prog&&prog(++d,ids.length)}}))}
@@ -79,7 +100,7 @@ async function fetchPrices(ids,force){
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;cur=null;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));render()});
 
 function render(){
-  stopCam();
+  stopCam();updTot();
   if(view==="a")return renderScan();
   if(view==="c")return renderC();
   if(cur)return renderSet();
@@ -90,8 +111,8 @@ function renderC(){
   const L=Object.entries(own);
   const n=L.reduce((a,[,c])=>a+c.q,0);
   const val=L.reduce((a,[id,c])=>a+c.q*((price[id]&&price[id].p)||0),0);
-  $("#app").innerHTML=`${L.length&&Date.now()-bk>7*DAY?`<div class="box" style="border-color:var(--ac)">⚠ Pense à sauvegarder ta collection (aucune sauvegarde depuis plus de 7 jours). Utilise « Sauvegarder (fichier) » ci-dessous.</div>`:""}<div class="st"><div><b>${n}</b><span>cartes</span></div><div><b>${L.length}</b><span>uniques</span></div><div><b>${eur(val)}</b><span>valeur Cardmarket</span></div></div>
-  <div class="tb"><button class="b p" id="rp">Actualiser les prix</button><button class="b" id="ex">Sauvegarder (fichier)</button><button class="b" id="cp">Copier la sauvegarde</button><button class="b" id="im">Importer (fichier)</button><button class="b" id="pa">Importer (coller)</button><input type="file" id="imf" class="hide" accept=".json"></div>
+  $("#app").innerHTML=`<div class="st"><div><b>${n}</b><span>cartes</span></div><div><b>${L.length}</b><span>uniques</span></div><div><b>${eur(val)}</b><span>valeur Cardmarket</span></div></div>
+  <div class="tb"><button class="b p" id="rp">Actualiser les prix</button></div><details class="box"><summary>Sauvegarde manuelle (facultative)</summary><p class="mu">Ta collection est enregistrée automatiquement sur cet appareil. Ces boutons servent seulement à la transférer ailleurs.</p><div class="tb"><button class="b" id="ex">Sauvegarder (fichier)</button><button class="b" id="cp">Copier la sauvegarde</button><button class="b" id="im">Importer (fichier)</button><button class="b" id="pa">Importer (coller)</button><input type="file" id="imf" class="hide" accept=".json"></div></details>
   <input id="sq" placeholder="Rechercher dans ma collection…" style="margin-bottom:8px">
   <div class="box" id="lst"></div>`;
   const draw=()=>{const q=$("#sq").value.toLowerCase();
@@ -99,7 +120,7 @@ function renderC(){
     $("#lst").innerHTML=f.length?f.map(([id,c])=>`<div class="row"><img src="${esc(c.img)}" alt=""><div class="i"><b>${esc(c.name)}</b><br><span class="mu">${esc(c.set)} · n°${esc(c.n)} · ${eur(price[id]&&price[id].p)}</span></div><span>×${c.q}</span></div>`).join(""):`<p class="mu">Rien ici. Va dans « Sets » pour ajouter tes cartes.</p>`};
   $("#sq").oninput=draw;draw();
   $("#rp").onclick=()=>fetchPrices(L.map(x=>x[0]),true);
-  $("#ex").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([dump()],{type:"application/json"}));a.download="mon-dex-pokemon.json";a.click();marked();say("Sauvegarde téléchargée ✓")};
+  $("#ex").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([dump()],{type:"application/json"}));a.download="pikadex.json";a.click();marked();say("Sauvegarde téléchargée ✓")};
   $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(dump());marked();say("Sauvegarde copiée : colle-la dans une note ou un message à toi-même ✓")}catch(e){say("Copie impossible, utilise le fichier.")}};
   $("#im").onclick=()=>$("#imf").click();
   $("#imf").onchange=async e=>{try{const n=mergeIn(await e.target.files[0].text());say(n+" carte(s) ajoutée(s) ou mise(s) à jour ✓");render()}catch(x){say("Fichier invalide.")}};
@@ -109,17 +130,27 @@ function renderC(){
 const TAG={illustrationrare:"AR",illustrationspecialerare:"SAR",specialillustrationrare:"SAR",doublerare:"RR",ultrarare:"UR",hyperrare:"HR",raresecrete:"SR"};
 const dcmp=(a,b,dir)=>{const A=rd[a.id],B=rd[b.id],ka=A&&A!=="?",kb=B&&B!=="?";if(!ka&&!kb)return 0;if(!ka)return 1;if(!kb)return -1;return(A<B?-1:A>B?1:0)*dir};
 async function renderSets(){
-  $("#app").innerHTML=`<div class="tb"><input id="sq" placeholder="Rechercher un set…"><select id="so"><option value="new">Du plus récent au plus ancien</option><option value="old">Du plus ancien au plus récent</option><option value="az">A → Z</option><option value="pr">Ma progression</option></select></div><div class="sets" id="sl"></div>`;
+  $("#app").innerHTML=`<div id="sr" class="chips"></div><div class="tb"><input id="sq" placeholder="Rechercher un set…"><select id="so"><option value="new">Du plus récent au plus ancien</option><option value="old">Du plus ancien au plus récent</option><option value="az">A → Z</option><option value="pr">Ma progression</option></select></div><div class="sets" id="sl"></div>`;
   $("#so").value=sortS;
+  const inS=id=>serieF==="all"||((series.find(x=>x.id===serieF)||{ids:[]}).ids).includes(id);
   const draw=()=>{if(!$("#sl"))return;const q=$("#sq").value.toLowerCase();
+    const sx=$("#sr").scrollLeft;
+    $("#sr").innerHTML=series.length?[`<button class="chip ${serieF==="all"?"on":""}" data-s="all">Toutes les séries</button>`].concat(series.map(x=>`<button class="chip ${serieF===x.id?"on":""}" data-s="${esc(x.id)}">${x.logo?`<img src="${esc(x.logo)}.webp" alt="" onerror="this.remove()">`:""}<span>${esc(x.name)}</span></button>`)).join(""):"";
+    $("#sr").scrollLeft=sx;
+    document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{serieF=b.dataset.s;draw()});
     const pr=s=>Object.values(own).filter(c=>c.sid===s.id).length/((s.cardCount&&s.cardCount.total)||1);
-    const L=sets.filter(s=>s.name.toLowerCase().includes(q));
+    const L=sets.filter(s=>s.name.toLowerCase().includes(q)&&inS(s.id));
     L.sort((a,b)=>sortS==="az"?a.name.localeCompare(b.name,"fr"):sortS==="pr"?pr(b)-pr(a):dcmp(a,b,sortS==="new"?-1:1));
     $("#sl").innerHTML=L.map(s=>{const o=Object.values(own).filter(c=>c.sid===s.id).length,t=s.cardCount&&s.cardCount.total||0,v=rd[s.id],dt=v&&v!=="?"?" · "+v.slice(0,10).split("-").reverse().join("/"):"";
-      return `<div class="box set" data-id="${esc(s.id)}">${s.logo?`<img loading="lazy" src="${esc(s.logo)}.webp" alt="">`:""}<b>${esc(s.name)}</b><div class="bar"><i style="width:${t?Math.min(100,o/t*100):0}%"></i></div><span class="mu">${o} / ${t}${dt}</span></div>`}).join("")||`<p class="mu">Aucun set.</p>`;
+      return `<div class="box set" data-id="${esc(s.id)}">${s.logo?`<img loading="lazy" src="${esc(s.logo)}.webp" alt="" onerror="this.remove()">`:""}<b>${s.symbol?`<img class="sy" src="${esc(s.symbol)}.webp" alt="" onerror="this.remove()">`:""}${esc(s.name)}</b><div class="bar"><i style="width:${t?Math.min(100,o/t*100):0}%"></i></div><span class="mu">${o} / ${t}${dt}</span></div>`}).join("")||`<p class="mu">Aucun set.</p>`;
     document.querySelectorAll(".set").forEach(e=>e.onclick=()=>{cur=e.dataset.id;filt="all";rf="all";sc="num";render()})};
   $("#sq").oninput=draw;$("#so").onchange=e=>{sortS=e.target.value;draw()};draw();
   if(!renderSets.done){say("Chargement des sets…");try{sets=await api("/sets");sv("sets",sets);renderSets.done=1;say("")}catch(e){say(sets.length?"Hors ligne : sets en cache.":"Impossible de joindre l’API TCGdex.")}draw()}
+  if(!series.length&&!renderSets.sl){renderSets.sl=1;
+    try{const L=await api("/series"),out=[];
+      await pool(L.map(x=>x.id),async id=>{const r=await api("/series/"+id),b=L.find(x=>x.id===id)||{};out.push({id,name:r.name||b.name,logo:r.logo||b.logo,ids:(r.sets||[]).map(x=>x.id),d:r.releaseDate||"",i:L.indexOf(b)})},5);
+      out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.i-a.i);series=out;sv("series",series)}catch(e){}
+    renderSets.sl=0;draw()}
   const need=sets.filter(s=>!rd[s.id]).map(s=>s.id);
   if(need.length&&!renderSets.dl){renderSets.dl=1;
     await pool(need,async id=>{const r=await api("/sets/"+id);rd[id]=r.releaseDate||"?"},6,(d,t)=>{say("Dates des sets (une seule fois) : "+d+" / "+t);if(d%30===0)draw()});
@@ -142,7 +173,7 @@ async function renderSet(){
     if(sc==="hi")list=[...list].sort((a,b)=>pv(b)-pv(a));else if(sc==="lo")list=[...list].sort((a,b)=>pv(a)-pv(b));
     const miss=list.filter(c=>!own[c.id]),cost=miss.reduce((a,c)=>a+pv(c),0),unk=miss.filter(c=>!(price[c.id]&&price[c.id].p!=null)).length;
     $("#app").innerHTML=`<button class="b" id="bk">← Sets</button>
-    <div class="box" style="margin-top:8px"><b>${esc(d.name)}</b><div class="bar"><i style="width:${t?o/t*100:0}%"></i></div>
+    <div class="box" style="margin-top:8px">${(()=>{const sb=sets.find(x=>x.id===id);return sb&&sb.logo?`<img src="${esc(sb.logo)}.webp" alt="" onerror="this.remove()" style="height:56px;max-width:100%;display:block;margin-bottom:6px">`:""})()}<b>${esc(d.name)}</b><div class="bar"><i style="width:${t?o/t*100:0}%"></i></div>
     <span class="mu">${o} / ${t} (${t?Math.round(o/t*100):0} %) · manquantes : ${t-o}</span><br>
     <span class="mu">Sélection : ${list.length} carte(s), dont ${miss.length} manquante(s) · coût Cardmarket estimé : ${eur(cost)}${unk?` (+ ${unk} sans prix)`:""}</span>
     <div class="tb"><select id="ft"><option value="all">Toutes</option><option value="own">Possédées</option><option value="miss">Manquantes</option></select>
@@ -154,8 +185,8 @@ async function renderSet(){
     $("#ft").onchange=e=>{filt=e.target.value;draw()};$("#rf").onchange=e=>{rf=e.target.value;draw()};$("#sc").onchange=e=>{sc=e.target.value;draw()};
     $("#bk").onclick=()=>{cur=null;render()};
     $("#pr").onclick=()=>fetchPrices(d.cards.map(c=>c.id),true);
-    document.querySelectorAll(".t").forEach(e=>e.onclick=()=>{const c=d.cards.find(x=>x.id===e.dataset.id);own[c.id]=own[c.id]||{q:0,name:c.name,set:d.name,sid:id,n:c.n,img:c.img};own[c.id].q++;save();const y=scrollY;draw();scrollTo(0,y)});
-    document.querySelectorAll(".m").forEach(e=>e.onclick=ev=>{ev.stopPropagation();const k=e.dataset.m;if(--own[k].q<1)delete own[k];save();const y=scrollY;draw();scrollTo(0,y)});
+    document.querySelectorAll(".t").forEach(e=>e.onclick=()=>{const c=d.cards.find(x=>x.id===e.dataset.id);own[c.id]=own[c.id]||{q:0,name:c.name,set:d.name,sid:id,n:c.n,img:c.img};own[c.id].q++;save();bump(c.id,1);const y=scrollY;draw();scrollTo(0,y)});
+    document.querySelectorAll(".m").forEach(e=>e.onclick=ev=>{ev.stopPropagation();const k=e.dataset.m;if(--own[k].q<1)delete own[k];save();bump(k,-1);const y=scrollY;draw();scrollTo(0,y)});
   };
   draw();
   const need=d.cards.map(c=>c.id).filter(i=>!rar[i]||!price[i]||Date.now()-price[i].t>=DAY);
@@ -167,7 +198,7 @@ const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
 function loadT(){return window.Tesseract?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=ok;s.onerror=ko;document.head.append(s)})}
 function addC(c){const sid=c.id.slice(0,c.id.lastIndexOf("-")),s=sets.find(x=>x.id===sid);
   own[c.id]=own[c.id]||{q:0,name:c.name,set:s?s.name:sid,sid,n:c.n,img:c.img};own[c.id].q++;save();
-  say(c.name+" ajouté ✓ (×"+own[c.id].q+")");loadPrice(c.id).then(()=>{sv("price",price);sv("rar",rar)}).catch(()=>{})}
+  say(c.name+" ajouté ✓ (×"+own[c.id].q+")");bump(c.id,1)}
 function showC(list){
   $("#cand").innerHTML=list.length?`<div class="box">${list.map((c,i)=>{const sid=c.id.slice(0,c.id.lastIndexOf("-")),s=sets.find(x=>x.id===sid);
     return `<div class="row"><img src="${esc(c.img)}" alt=""><div class="i"><b>${esc(c.name)}</b><br><span class="mu">${esc(s?s.name:sid)} · n°${esc(c.n)}</span></div><button class="b p" data-i="${i}">Ajouter</button></div>`}).join("")}</div>`:"";
@@ -222,6 +253,12 @@ async function renderScan(){
   startCam();
   if(!sets.length){try{sets=await api("/sets");sv("sets",sets)}catch(e){}}
 }
+const SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#e63946"/><g stroke="#2b2b2b" stroke-width="2" stroke-linejoin="round"><polygon points="30,46 15,8 43,34" fill="#ffd23f"/><polygon points="70,46 85,8 57,34" fill="#ffd23f"/><ellipse cx="50" cy="62" rx="32" ry="27" fill="#ffd23f"/></g><polygon points="15,8 25.7,17 21,21" fill="#2b2b2b"/><polygon points="85,8 74.3,17 79,21" fill="#2b2b2b"/><circle cx="37" cy="57" r="5" fill="#2b2b2b"/><circle cx="63" cy="57" r="5" fill="#2b2b2b"/><circle cx="38.7" cy="55.3" r="1.7" fill="#fff"/><circle cx="64.7" cy="55.3" r="1.7" fill="#fff"/><circle cx="24" cy="68" r="6.5" fill="#e63946"/><circle cx="76" cy="68" r="6.5" fill="#e63946"/><ellipse cx="50" cy="63" rx="1.8" ry="1.3" fill="#2b2b2b"/><path d="M43 69 Q46.5 74 50 69 Q53.5 74 57 69" fill="none" stroke="#2b2b2b" stroke-width="2" stroke-linecap="round"/></svg>`;
+(()=>{const u="data:image/svg+xml,"+encodeURIComponent(SVG);let l=document.querySelector("link[rel=icon]");if(!l){l=document.createElement("link");l.rel="icon";document.head.append(l)}l.href=u;
+  const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=180;c.getContext("2d").drawImage(im,0,0,180,180);const a=document.createElement("link");a.rel="apple-touch-icon";a.href=c.toDataURL("image/png");document.head.append(a)};im.src=u})();
+$("h1").innerHTML=SVG+"Pikadex";
+if(Object.keys(own).length)idbSet("own",own);
+else idbGet("own").then(o=>{if(o&&Object.keys(o).length){own=o;save();render()}});
 render();
 </script>
 </body>
